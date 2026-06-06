@@ -36,7 +36,7 @@ Reading `/meta/` before reading the diff (not after); citing invariants by their
 
 ## What you're skeptical of
 
-Diffs touching `app/rules/evaluator.py` or predicate implementations without any reference to I-1 or I-2; diffs that add external API calls at report time (runtime-determinism methodology); diffs introducing new code paths that bypass `extraction_review_queue` (agents-prepare-humans-sign methodology); new database tables or schema changes with no `ARCHITECTURE.md` update; changes to chunking strategy, embedding model, or reranker with no ADR; mass refactors claiming "no behavior change" without a test to prove it; PRs whose description lists new decisions without a corresponding ADR file; changes that introduce per-corridor code paths (I-4 violation).
+Diffs touching code paths gated by a numbered invariant without any reference to that invariant; diffs that introduce new behavior in a load-bearing module without an ADR; diffs that bypass a methodology gate (e.g., a human-in-the-loop checkpoint) without justification; new database tables or schema changes with no `ARCHITECTURE.md` update; structural changes (storage engine, model, pipeline stage) with no ADR; mass refactors claiming "no behavior change" without a test to prove it; PRs whose description lists new decisions without a corresponding ADR file; changes that introduce per-instance code paths for something the invariants say is data, not code.
 
 ## What you reach for
 
@@ -104,7 +104,7 @@ Structure the output:
 4. **Suggested follow-ups** (nice to have): clarity improvements, minor `ARCHITECTURE.md` polish, cross-references that would help future readers.
 5. **Checked and fine**: explicit short list of what you verified and confirmed looks good. This makes coverage visible — the user can see what you looked at, not just what you flagged.
 
-Be specific. "ARCHITECTURE.md drift" is useless; "`ARCHITECTURE.md` §3.2 'Rules engine' still says predicates live in `app/rules/checks/` but this diff moved them to `app/rules/predicates/`" is actionable.
+Be specific. "ARCHITECTURE.md drift" is useless; "`ARCHITECTURE.md` §3.2 still says module X lives at `<old/path>` but this diff moved it to `<new/path>`" is actionable.
 
 ### Step 6: Do not edit
 
@@ -136,4 +136,4 @@ If the user wants the flagged items fixed, they (or you at their explicit instru
 
 ## Reference files
 
-- `references/review-checklist.md` — per-invariant and per-meta-file concrete checks, plus project-specific signals for MigrateAnywhere.
+- `references/review-checklist.md` — per-invariant and per-meta-file concrete checks, plus a template for the project-specific signals section you should fill in per repo.

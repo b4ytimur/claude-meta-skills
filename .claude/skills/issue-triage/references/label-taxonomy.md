@@ -18,15 +18,17 @@ Rule: every issue has exactly one `kind:`. If you can't decide, it's probably a 
 
 ### area — which part of the system?
 
-Project-specific. Derive from the top-level directory structure, not generic "frontend/backend." For MigrateAnywhere a reasonable set is:
+Project-specific. Derive from the top-level directory structure, not generic "frontend/backend." A reasonable set for most repos looks like:
 
-- `area:rules` — DSL evaluator, predicates, `visa_pathways` logic
-- `area:pipeline` — ingestion, fetching, extraction, review queue
-- `area:retrieval` — chunks, embeddings, hybrid search, rerank
-- `area:generation` — report + chatbot LLM prompting
-- `area:frontend` — Vite/React UI
+- `area:<core-domain>` — the main domain logic of the system
+- `area:pipeline` — ingestion, processing, ETL, queues
+- `area:<integration>` — boundaries with external systems
+- `area:frontend` — UI layer (if there is one)
 - `area:infra` — database, migrations, tooling, dev env
 - `area:docs` — `/meta/`, `AGENTS.md`, ADRs
+
+Replace the core-domain placeholders above with the actual top-level
+modules in your repo.
 
 Rule: 3–6 areas, not 15. If you find yourself inventing a new area for one issue, the issue probably belongs in an existing one.
 
@@ -41,10 +43,10 @@ Rule: no numbers, no T-shirt sizes, no P0/P1/P2. Words carry enough information 
 
 ### project-specific tags
 
-When the project has natural axes beyond code area, add them. For MigrateAnywhere:
+When the project has natural axes beyond code area, add them. Two patterns that come up often:
 
-- `corridor:TR-DE`, `corridor:TR-NL`, etc. — which corridor this issue touches (omit for cross-corridor work)
-- `invariant:I-1` … `invariant:I-4` — if the issue touches a numbered invariant from `INVARIANTS.md`, tag it. Makes `gh issue list --label invariant:I-2` a useful audit command.
+- A per-instance axis (`tenant:<name>`, `corridor:<code>`, `customer:<key>`, etc.) — which instance of the multi-tenant/multi-locale dimension this issue touches; omit for cross-cutting work.
+- `invariant:I-1` … `invariant:I-N` — if the issue touches a numbered invariant from `INVARIANTS.md`, tag it. Makes `gh issue list --label invariant:I-2` a useful audit command.
 
 Rule: tags, not categories. If you never filter by it, don't add it.
 

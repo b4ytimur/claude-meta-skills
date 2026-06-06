@@ -58,28 +58,31 @@ Patterns that almost always trigger at least one flag:
 - **Change to test scaffolding, CI, or eval harness** → `AGENTS.md` build/test section, and an ADR if the approach changes.
 - **Dead code deletion** → verify it's truly dead (grep for references), no flag otherwise.
 
-## Project-specific signals (MigrateAnywhere)
+## Project-specific signals (fill in per repo)
 
-These are the high-signal checks for this repo specifically. When the diff touches any of these paths or surfaces, always run the noted check:
+This section is intentionally a stub. The most useful part of any review checklist
+is the list of high-signal paths and surfaces *for this specific codebase* —
+the modules or flows where a change should always trigger a particular check.
 
-- **`app/rules/evaluator.py` or `app/rules/predicates/*`** → I-1 (not legal advice), I-2 (citations). The deterministic rules engine is the regulatory defense; changes here must preserve determinism and the citation chain.
-- **`app/generation/*` (report generation)** → I-2 (every claim cites inline with source URL + last-verified date).
-- **Chatbot code path** → I-3 (grounded or silent; must refuse out-of-scope).
-- **Any new corridor-specific code** (per-country modules, per-corridor Python branches) → I-4 violation. Corridors are data, not code. Flag unless the new code is a general predicate implementation that happens to be motivated by a corridor.
-- **LLM call moving into the report-generation critical path or pathway selection** → methodology violation (runtime determinism). Flag as blocker; needs ADR to reverse.
-- **Changes to `extraction_review_queue` flow** → methodology check: does the new path preserve "human performs the approve POST"? If any code auto-publishes, blocker.
-- **Changes to `pathway_field_provenance.conflicts_with`** → methodology: conflicts surface, never auto-resolve by source priority.
-- **Changes to dimension/predicate registry** → methodology: controlled vocabularies, humans promote. Ensure no code path mints `status='core'` at runtime.
-- **New scraping targets or scraping logic** → check `VISION.md` non-goal on paid anti-bot services; check `AGENTS.md` pipeline methodology.
-- **Ingestion / chunking / embedding changes** → ADR-worthy almost always; plus `ARCHITECTURE.md` section on retrieval.
+Replace this block with a bulleted list shaped like:
+
+- **`<path or surface>`** → which invariant(s) it touches, and what to verify.
+- **`<load-bearing module>`** → which methodology gate applies (ADR-worthy? requires `ARCHITECTURE.md` update? must preserve a specific property like determinism, idempotency, human-in-the-loop?).
+- **`<integration boundary>`** → which `VISION.md` non-goal or `INVARIANTS.md` constraint could be violated by a careless change.
+
+Keep the list to the highest-signal items — the ones where forgetting the check
+has actually caused trouble. A long list rots; a short, sharp one survives.
+
+When deriving the list, look at past incidents, past missed reviews, and the
+modules that `INVARIANTS.md` directly constrains.
 
 ## What "checked and fine" should cover
 
 When listing what you verified and confirmed is fine, be specific. Good examples:
 
-- "Touched `app/rules/evaluator.py:142` — confirmed predicate is still called via `PREDICATE_REGISTRY` lookup, determinism preserved (I-1 intact)."
-- "New dependency `httpx-cache` added to `pyproject.toml` — used only in `app/ingestion/fetcher.py`, not at report time (I-3 intact); `ARCHITECTURE.md` tech-stack table should be updated but this is a suggested, not required, follow-up since it's a dev-only dependency shape."
-- "Deleted `app/rules/checks/old_predicate.py` — verified via grep no remaining references."
+- "Touched `<module>:<line>` — confirmed the load-bearing call path is unchanged, invariant I-N intact."
+- "New dependency added to `pyproject.toml` / `package.json` — used only in `<module>`, not at the boundary I-N constrains; `ARCHITECTURE.md` tech-stack table should be updated, but suggested rather than required since the usage is dev-only."
+- "Deleted `<old module>` — verified via grep no remaining references."
 
 Bad examples:
 

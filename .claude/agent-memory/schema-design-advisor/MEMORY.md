@@ -1,1 +1,0 @@
-- [TR-DE eligibility thresholds (verified 2026-04-25)](project_tr_de_eligibility_thresholds.md) — concrete €/CEFR/age/years thresholds extracted per pathway and corpus page
