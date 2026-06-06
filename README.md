@@ -10,7 +10,8 @@ Claude Code.
 ```
 .claude/
 ├── skills/        # 6 user-invocable skills
-└── settings.json  # Hooks that nudge code-reviewer on merge/ship intent
+├── hooks/         # 3 advisory hook scripts (meta-state aware)
+└── settings.json  # Wires the hooks into Claude Code
 ```
 
 ## Skills
@@ -26,14 +27,28 @@ These are the load-bearing pieces of the system. They reference each other and
 form a closed loop: visionary defines, onboarder/retrofitter scaffold,
 documenter records, code-reviewer enforces, issue-triage feeds the backlog.
 
-## Hooks (`settings.json`)
+## Hooks (`settings.json` → `.claude/hooks/`)
 
-- `UserPromptSubmit` — detects merge/ship/review intent and adds a hint to invoke
-  `code-reviewer` before acting.
-- `PreToolUse` (Bash) — fires on `gh pr merge` or `git push … main|master` and
-  reminds you to have run `code-reviewer` first.
+The hooks make the skills fire *aware* of what the repo already has — they detect
+`meta/` state and route to the right skill, rather than blindly nudging
+`code-reviewer`. All three are advisory (they emit context and exit 0), never
+blocking, and degrade silently if `jq` is missing. Scripts reference
+`$CLAUDE_PROJECT_DIR`, so they work from any repo that adopts `.claude/`.
 
-Both hooks are advisory (exit 0, additionalContext only), never blocking.
+- **`SessionStart` → `meta-awareness.sh`** — at the start of every session (and
+  after compaction) it inspects `meta/` and tells the agent what exists
+  (`VISION`, `INVARIANTS`, `ARCHITECTURE`, ADR count, `AGENTS.md`), which skill
+  owns each gap, and — if there's no `meta/` at all — whether the repo looks
+  greenfield (→ `onboarder`) or established (→ `retrofitter`).
+- **`UserPromptSubmit` → `route-skill.sh`** — matches intent to *one* of the six
+  skills (setup / retrofit / vision / documentation / merge / backlog) and
+  conditions the hint on repo state (e.g. a "write an ADR" prompt in a repo with
+  no `meta/adr/` points at `onboarder`/`retrofitter` first).
+- **`PreToolUse` (Bash) → `pre-merge-guard.sh`** — on `gh pr merge` or a push to
+  `main`/`master` (including inside compound commands like `cd x && git push …`)
+  reminds you to run `code-reviewer` for `meta/` sync.
+
+Tune the regexes in the scripts to fit your own vocabulary.
 
 ## Using this in another repo
 
